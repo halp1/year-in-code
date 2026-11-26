@@ -20,11 +20,12 @@ export class ReauthRequired extends Error {
 }
 
 export class GithubHttpError extends Error {
-	constructor(
-		readonly status: number,
-		readonly path: string
-	) {
+	readonly status: number;
+	readonly path: string;
+	constructor(status: number, path: string) {
 		super(`GitHub ${path} returned ${status}`);
+		this.status = status;
+		this.path = path;
 	}
 }
 
@@ -69,8 +70,11 @@ export interface ClientDeps {
 
 export class GithubClient {
 	private tokens: GithubTokens | null = null;
+	private readonly deps: ClientDeps;
 
-	constructor(private readonly deps: ClientDeps) {}
+	constructor(deps: ClientDeps) {
+		this.deps = deps;
+	}
 
 	/** A usable access token, refreshed if needed. */
 	async accessToken(): Promise<string> {
