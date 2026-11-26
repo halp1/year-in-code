@@ -12,3 +12,11 @@ export function oauthApp(): OAuthApp {
 export function githubClientFor(db: Db, userId: number): GithubClient {
 	return new GithubClient({ db, key: config().tokenKey, app: oauthApp(), userId, now: nowSec });
 }
+
+/** Where a user installs the app or changes which repos it can read. GitHub returns to the callback afterwards. */
+export function installUrl(state?: string): string {
+	const c = config();
+	const u = new URL(`${c.github.webBase}/apps/${encodeURIComponent(c.github.appSlug)}/installations/new`);
+	if (state) u.searchParams.set('state', state);
+	return u.toString();
+}
