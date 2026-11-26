@@ -1,0 +1,38 @@
+{
+	"name": "in-code",
+	"private": true,
+	"version": "0.1.0",
+	"type": "module",
+	"engines": { "node": ">=26" },
+	"scripts": {
+		"dev": "vite dev",
+		"build": "vite build && node scripts/check-client-bundle.ts",
+		"preview": "vite preview",
+		"prepare": "svelte-kit sync || echo ''",
+		"check": "svelte-kit sync && svelte-check --tsconfig ./tsconfig.json",
+		"test": "vitest run",
+		"test:watch": "vitest",
+		"worker": "node scripts/worker.ts",
+		"admin": "node scripts/admin.ts",
+		"seed:dev": "node scripts/seed-dev.ts",
+		"verify": "bun run check && bun run test && bun run build && node scripts/smoke.ts"
+	},
+	"devDependencies": {
+		"@sveltejs/adapter-node": "^5.5.7",
+		"@sveltejs/kit": "^2.70.3",
+		"@sveltejs/vite-plugin-svelte": "^7.3.0",
+		"@types/node": "^24",
+		"@types/web-push": "^3.6.4",
+		"svelte": "^5.56.10",
+		"svelte-check": "^4.7.6",
+		"typescript": "^6.0.3",
+		"vite": "^8.2.2",
+		"vitest": "^4.1.11"
+	},
+	"dependencies": {
+		"@resvg/resvg-js": "^2.6.2",
+		"satori": "^0.63.2",
+		"web-push": "^4.0.0",
+		"zod": "^4.6.7"
+	}
+}
