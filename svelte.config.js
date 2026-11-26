@@ -7,6 +7,8 @@ const config = {
 	},
 	kit: {
 		adapter: adapter(),
+		// Enforced in hooks.server.ts instead, with an exemption for one-click unsubscribe.
+		csrf: { trustedOrigins: ['*'] },
 		serviceWorker: { register: false }
 	}
 };

@@ -5,6 +5,7 @@ import { config, useEnv } from '$lib/server/config';
 import { getDb } from '$lib/server/db';
 import { nowSec } from '$lib/server/clock';
 import { SESSION_COOKIE, resolveSession } from '$lib/server/sessions';
+import { isForbiddenCrossSiteForm } from '$lib/server/csrf';
 
 useEnv(env);
 // Fail at boot, not on the first request, when configuration is wrong.
@@ -12,6 +13,10 @@ config();
 getDb();
 
 export const handle: Handle = async ({ event, resolve }) => {
+	if (!dev && isForbiddenCrossSiteForm(event.request, event.url)) {
+		return new Response(`Cross-site ${event.request.method} form submissions are forbidden`, { status: 403 });
+	}
+
 	const token = event.cookies.get(SESSION_COOKIE);
 	const session = resolveSession(getDb(), token, nowSec());
 	event.locals.user = session?.user ?? null;
