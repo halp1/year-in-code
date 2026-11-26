@@ -1,0 +1,33 @@
+services:
+  web:
+    build: .
+    image: in-code:latest
+    command: ["node", "build/index.js"]
+    env_file: .env
+    environment:
+      NODE_ENV: production
+      DATABASE_PATH: /app/data/in-code.db
+    ports:
+      - "3000:3000"
+    volumes:
+      - data:/app/data
+    restart: unless-stopped
+
+  worker:
+    image: in-code:latest
+    depends_on:
+      - web
+    command: ["node", "scripts/worker.ts"]
+    env_file: .env
+    environment:
+      NODE_ENV: production
+      DATABASE_PATH: /app/data/in-code.db
+      WORK_DIR: /tmp/in-code
+    volumes:
+      - data:/app/data
+    healthcheck:
+      disable: true
+    restart: unless-stopped
+
+volumes:
+  data:
