@@ -5,6 +5,7 @@
 import {
 	SCHEMA_VERSION,
 	type Brief,
+	type BiggestCommit,
 	type BusiestDay,
 	type DeckData,
 	type DeckRepo,
@@ -46,6 +47,7 @@ interface Commit extends RawCommit, WallClock {
 	merge: boolean;
 }
 
+const MIN_CLEANUP_LINES = 50;
 const LESSER_LANGS = new Set(['Other', 'Lockfile', 'Markdown', 'JSON']);
 const STOPWORDS = new Set([
 	'the', 'a', 'and', 'to', 'of', 'in', 'for', 'on', 'with', 'add', 'from', 'so', 'it', 'is', 'at', 'as', 'an', 'by', 'when', 'into'
@@ -184,6 +186,7 @@ export function aggregate(input: AggregateInput): DeckData {
 	const fileChurn = new Counter<string>();
 	const fileMeta = new Map<string, { repo: string; private: boolean; path: string }>();
 	let biggest: DeckData['fun']['biggest_commit'] = null;
+	let cleanup: BiggestCommit | null = null;
 
 	for (const c of commits) {
 		let r = repoStats.get(c.repo);
@@ -195,7 +198,11 @@ export function aggregate(input: AggregateInput): DeckData {
 		r.last = c.date;
 		r.days.add(c.date);
 		let size = 0;
+		let added = 0;
+		let removed = 0;
 		for (const f of c.files) {
+			added += f.add;
+			removed += f.rem;
 			const lang = langOf(f.path);
 			const lines = f.add + f.rem;
 			r.add += f.add;
@@ -222,6 +229,9 @@ export function aggregate(input: AggregateInput): DeckData {
 		}
 		if (!biggest || size > biggest.lines) {
 			biggest = { repo: c.repo, private: c.private, sha: c.sha.slice(0, 8), date: c.date, subject: c.subject, lines: size, files: c.files.length };
+		}
+		if (!c.merge && removed > added && removed >= MIN_CLEANUP_LINES && (!cleanup || removed > cleanup.lines)) {
+			cleanup = { repo: c.repo, private: c.private, sha: c.sha.slice(0, 8), date: c.date, subject: c.subject, lines: removed, files: c.files.length };
 		}
 	}
 
@@ -348,11 +358,24 @@ export function aggregate(input: AggregateInput): DeckData {
 			feelings,
 			no_clue_count: commits.filter((c) => NO_CLUE.test(c.subject)).length,
 			funniest,
-			top_words: topWords
+			top_words: topWords,
+			shortest: shortestMessage(commits),
+			shortest_public: shortestMessage(commits.filter((c) => !c.private)),
+			cleanup
 		},
 		excluded: { duplicate_commits: dupes, other_author_commits: other },
 		skipped: input.skipped
 	};
+}
+
+function shortestMessage(commits: Commit[]): Brief | null {
+	let best: Commit | null = null;
+	for (const c of commits) {
+		const subject = c.subject.trim();
+		if (c.merge || !subject || subject.startsWith('Revert ')) continue;
+		if (!best || subject.length <= best.subject.trim().length) best = c;
+	}
+	return best && { ...brief(best), subject: best.subject.trim() };
 }
 
 function messageStats(commits: Commit[]): Messages {

@@ -124,3 +124,35 @@ test('aggregate with zero commits returns the empty shape', () => {
 	expect([deck.streak, deck.busiest_day, deck.first_commit, deck.fun.biggest_commit, deck.fun.funniest]).toEqual([null, null, null, null, null]);
 	expect(deck.excluded.other_author_commits).toEqual({ r: 1 });
 });
+
+test('aggregate finds the shortest message and the biggest net deletion', () => {
+	let n = 0;
+	const mk = (subject: string, add: number, rem: number, extra: Partial<RawCommit> = {}): RawCommit => ({
+		sha: String(++n).padStart(40, '0'),
+		name: 'Me',
+		email: 'me@x.dev',
+		iso: `2026-03-${String(n).padStart(2, '0')}T10:00:00+00:00`,
+		parents: ['p'],
+		subject,
+		coauthors: [],
+		files: [{ path: `f${n}.ts`, add, rem, binary: false }],
+		...extra
+	});
+	const pub = [mk('add the parser', 400, 10), mk('ok', 1, 1), mk('drop old api', 5, 300), mk('trim', 0, 40)];
+	const priv = [mk('x', 1, 0), mk('remove vendored lib', 0, 900), mk("Merge branch 'a'", 0, 5000, { parents: ['p', 'q'] })];
+	const deck = aggregate({
+		year: 2026,
+		generated: '2026-11-26T00:00:00.000Z',
+		throughAt: '2026-11-26T00:00:00.000Z',
+		repos: [
+			{ repo: 'pub', private: false, fork: false, createdThisYear: false, oldest: null, commits: pub },
+			{ repo: 'priv', private: true, fork: false, createdThisYear: false, oldest: null, commits: priv }
+		],
+		isUser: () => true,
+		skipped: []
+	});
+	// Merges never count, and a 40 line trim is below the cleanup floor.
+	expect(deck.fun.cleanup).toMatchObject({ repo: 'priv', subject: 'remove vendored lib', lines: 900 });
+	expect(deck.fun.shortest).toMatchObject({ repo: 'priv', subject: 'x' });
+	expect(deck.fun.shortest_public).toMatchObject({ repo: 'pub', subject: 'ok' });
+});

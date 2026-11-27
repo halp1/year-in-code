@@ -37,6 +37,8 @@ describe('redact', () => {
 		expect(pub.first_commit).toMatchObject({ repo: 'private repo 1', subject: '' });
 		expect(pub.last_commit?.subject).toBe('feat: ship it');
 		expect(pub.busiest_day?.samples.map((s) => s.subject)).toEqual(['feat: public thing']);
+		expect(pub.fun.shortest).toMatchObject({ repo: 'web', subject: 'wip' });
+		expect(pub.fun.cleanup).toMatchObject({ repo: 'private repo 1', subject: '', sha: '', lines: 900 });
 	});
 
 	test('the redacted deck still selects a full, valid card list', () => {

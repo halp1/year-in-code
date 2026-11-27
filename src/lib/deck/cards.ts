@@ -1,4 +1,4 @@
-import type { BiggestCommit, DeckData, DeckRepo, Feeling, Revert, TopFile } from './types.ts';
+import type { BiggestCommit, Brief, DeckData, DeckRepo, Feeling, Revert, TopFile } from './types.ts';
 
 export type CardId =
 	| 'cover'
@@ -156,10 +156,21 @@ export function streakDays(d: DeckData): number[] {
 
 export type Fact =
 	| { kind: 'biggest'; commit: BiggestCommit }
+	| { kind: 'cleanup'; commit: BiggestCommit }
 	| { kind: 'revert'; revert: Revert; minutes: number | null; count: number }
 	| { kind: 'feelings'; count: number; noClue: boolean; best: Feeling | null }
+	| { kind: 'shortest'; commit: Brief }
 	| { kind: 'file'; file: TopFile };
 
+/** Confessions in commit messages are a personal habit, so they only count once there are a few. */
+const MIN_CONFESSIONS = 3;
+const MAX_FACTS = 4;
+
+/**
+ * Up to four facts, in priority order. Personal ones (reverts, confessions)
+ * come first when the data has them, and facts every history has (the most
+ * edited file, the biggest cleanup, the shortest message) fill the rest.
+ */
 export function funFacts(d: DeckData): Fact[] {
 	const f = d.fun;
 	const facts: Fact[] = [];
@@ -177,12 +188,21 @@ export function funFacts(d: DeckData): Fact[] {
 	}
 
 	const best = f.funniest?.subject ? f.funniest : null;
-	if (f.no_clue_count > 0) facts.push({ kind: 'feelings', count: f.no_clue_count, noClue: true, best });
-	else if (best && f.feelings.length) facts.push({ kind: 'feelings', count: f.feelings.length, noClue: false, best });
+	if (f.no_clue_count >= MIN_CONFESSIONS) facts.push({ kind: 'feelings', count: f.no_clue_count, noClue: true, best });
+	else if (best && f.feelings.length >= MIN_CONFESSIONS) facts.push({ kind: 'feelings', count: f.feelings.length, noClue: false, best });
 
 	const file = d.top_files[0];
-	if (file?.path) facts.push({ kind: 'file', file });
-	return facts;
+	if (file?.path && file.commits > 1) facts.push({ kind: 'file', file });
+
+	const big = f.biggest_commit;
+	const cleanup = f.cleanup;
+	if (cleanup && !(big && big.sha && big.sha === cleanup.sha && big.date === cleanup.date)) facts.push({ kind: 'cleanup', commit: cleanup });
+
+	const shortest = f.shortest?.subject ? f.shortest : null;
+	if (shortest) facts.push({ kind: 'shortest', commit: shortest });
+
+	if (facts.length < MAX_FACTS && file?.path && file.commits <= 1) facts.push({ kind: 'file', file });
+	return facts.slice(0, MAX_FACTS);
 }
 
 /** A duration in minutes as a figure and unit, e.g. [2, "min"], [5, "hr"], [3, "days"]. */

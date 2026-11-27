@@ -163,6 +163,12 @@ export interface DeckData {
 		no_clue_count: number;
 		funniest: Feeling | null;
 		top_words: string[];
+		/** Shortest non-merge message, ties to the latest. Absent in older decks. */
+		shortest?: Brief | null;
+		/** Same, from public repos only, so share pages can still show one. */
+		shortest_public?: Brief | null;
+		/** The commit that removed the most lines, when it removed more than it added. `lines` counts removals. */
+		cleanup?: BiggestCommit | null;
 	};
 	excluded: {
 		duplicate_commits: number;

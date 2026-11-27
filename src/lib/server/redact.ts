@@ -133,7 +133,22 @@ export function redact(d: DeckData): DeckData {
 			feelings,
 			no_clue_count: d.fun.no_clue_count,
 			funniest,
-			top_words: allPublic ? [...d.fun.top_words] : []
+			top_words: allPublic ? [...d.fun.top_words] : [],
+			...('cleanup' in d.fun && {
+				cleanup: d.fun.cleanup && {
+					repo: name(d.fun.cleanup.repo),
+					private: d.fun.cleanup.private,
+					sha: d.fun.cleanup.private ? '' : d.fun.cleanup.sha,
+					date: d.fun.cleanup.date,
+					subject: d.fun.cleanup.private ? '' : d.fun.cleanup.subject,
+					lines: d.fun.cleanup.lines,
+					files: d.fun.cleanup.files
+				}
+			}),
+			...('shortest' in d.fun && {
+				shortest: d.fun.shortest_public ? brief(d.fun.shortest_public) : null,
+				shortest_public: d.fun.shortest_public ? brief(d.fun.shortest_public) : null
+			})
 		},
 		excluded: {
 			duplicate_commits: d.excluded.duplicate_commits,

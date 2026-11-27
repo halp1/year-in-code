@@ -35,6 +35,16 @@
 							The best one, {dshort(f.best.date)} at {clock12(f.best.time)}:{/if}
 					</p>
 					{#if f.best}<code>{f.best.subject}</code>{/if}
+				{:else if f.kind === 'cleanup'}
+					<div class="fig">{fmt(f.commit.lines)}<small>lines</small></div>
+					<p>
+						deleted in one commit to {f.commit.repo} on {dshort(f.commit.date)}, your biggest cleanup{#if f.commit.subject}. The message:{/if}
+					</p>
+					{#if f.commit.subject}<code>{f.commit.subject}</code>{/if}
+				{:else if f.kind === 'shortest'}
+					<div class="fig">{f.commit.subject.length}<small>{f.commit.subject.length === 1 ? 'char' : 'chars'}</small></div>
+					<p>in your shortest commit message, {dshort(f.commit.date)} in {f.commit.repo}:</p>
+					<code>{f.commit.subject}</code>
 				{:else}
 					<div class="fig">{fmt(f.file.commits)}<small>edits</small></div>
 					<p>to your most edited file, {fmt(f.file.churn)} lines of churn in total:</p>

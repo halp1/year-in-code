@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'vitest';
-import { messageStory, selectCards, typeMonths, type CardId } from '../src/lib/deck/cards.ts';
+import { funFacts, messageStory, selectCards, typeMonths, type CardId } from '../src/lib/deck/cards.ts';
 import type { DeckData } from '../src/lib/deck/types.ts';
 import { mixedDeck } from './fixtures/deck/mixed.ts';
 
@@ -37,7 +37,7 @@ describe('selectCards', () => {
 		[
 			'no fun data drops the facts card',
 			(d) => {
-				d.fun = { ...d.fun, biggest_commit: null, reverts: [], most_reverted: null, feelings: [], no_clue_count: 0, funniest: null };
+				d.fun = { ...d.fun, biggest_commit: null, reverts: [], most_reverted: null, feelings: [], no_clue_count: 0, funniest: null, shortest: null, cleanup: null };
 				d.top_files = [];
 			},
 			without('facts')
@@ -79,5 +79,24 @@ describe('messageStory', () => {
 		mutate(d);
 		expect(messageStory(d)?.kind ?? null).toBe(kind);
 		expect(selectCards(d).includes('types')).toBe(kind !== null);
+	});
+});
+
+describe('funFacts', () => {
+	const kinds = (d: DeckData) => funFacts(d).map((f) => f.kind);
+	const ordinary = (d: DeckData) => {
+		d.fun = { ...d.fun, reverts: [], most_reverted: null, feelings: [], no_clue_count: 0, funniest: null };
+	};
+	test.each<[string, (d: DeckData) => void, string[]]>([
+		['a history full of confessions and reverts leads with them', () => {}, ['biggest', 'revert', 'file', 'cleanup']],
+		['one or two confessions are not a habit', (d) => ((d.fun.no_clue_count = 2), (d.fun.feelings = d.fun.feelings.slice(0, 2))), ['biggest', 'revert', 'file', 'cleanup']],
+		['three confessions are', (d) => (d.fun.no_clue_count = 3), ['biggest', 'revert', 'feelings', 'file']],
+		['an ordinary history still gets four facts', ordinary, ['biggest', 'file', 'cleanup', 'shortest']],
+		['the biggest commit is not repeated as the cleanup', (d) => (ordinary(d), (d.fun.cleanup = { ...d.fun.biggest_commit! })), ['biggest', 'file', 'shortest']],
+		['older decks without the new fields keep working', (d) => (ordinary(d), delete d.fun.cleanup, delete d.fun.shortest), ['biggest', 'file']]
+	])('%s', (_, mutate, want) => {
+		const d = mixedDeck();
+		mutate(d);
+		expect(kinds(d)).toEqual(want);
 	});
 });

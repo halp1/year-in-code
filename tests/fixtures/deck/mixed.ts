@@ -142,7 +142,10 @@ export function mixedDeck(): DeckData {
 			],
 			no_clue_count: 1,
 			funniest: { ...b('SECRET-alpha', true, '2026-06-01', '09:30', 'idk SECRET feelings'), hits: 2 },
-			top_words: ['secret', 'token']
+			top_words: ['secret', 'token'],
+			shortest: b('SECRET-beta', true, '2026-03-11', '13:00', 'SECRETx'),
+			shortest_public: b('web', false, '2026-11-20', '17:00', 'wip'),
+			cleanup: { repo: 'SECRET-alpha', private: true, sha: 'cafeSECRET', date: '2026-06-01', subject: 'drop SECRET module', lines: 900, files: 6 }
 		},
 		excluded: {
 			duplicate_commits: 2,
