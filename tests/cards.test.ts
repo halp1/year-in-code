@@ -1,0 +1,62 @@
+import { describe, expect, test } from 'vitest';
+import { selectCards, typeMonths, type CardId } from '../src/lib/deck/cards.ts';
+import type { DeckData } from '../src/lib/deck/types.ts';
+import { mixedDeck } from './fixtures/deck/mixed.ts';
+
+const FULL: CardId[] = [
+	'cover',
+	'totals',
+	'heatmap',
+	'repos',
+	'eras',
+	'clock',
+	'latenight',
+	'languages',
+	'types',
+	'streak',
+	'busiest',
+	'facts',
+	'bookends',
+	'closing'
+];
+
+const without = (...ids: CardId[]) => FULL.filter((id) => !ids.includes(id));
+
+describe('selectCards', () => {
+	test.each<[string, (d: DeckData) => void, CardId[]]>([
+		['a full deck shows all 14 cards', () => {}, FULL],
+		['zero commits shows only the empty state', (d) => (d.totals.commits = 0), ['empty']],
+		['one repo drops eras', (d) => (d.repos = d.repos.slice(0, 1)), without('eras')],
+		['no late commits drops after midnight', (d) => (d.late_night.count = 0), without('latenight')],
+		['a one day streak drops the streak', (d) => (d.streak = { days: 1, start: '2026-03-10', end: '2026-03-10' }), without('streak')],
+		['a null streak drops the streak', (d) => (d.streak = null), without('streak')],
+		['fewer than 10 commits drops commit types', (d) => (d.totals.commits = 9), without('types')],
+		['no code languages drops languages', (d) => (d.languages = [{ lang: 'Markdown', touches: 3, lines: 9 }]), without('languages')],
+		['no busiest day drops it', (d) => (d.busiest_day = null), without('busiest')],
+		['missing bookends drop the card', (d) => (d.first_commit = null), without('bookends')],
+		[
+			'no fun data drops the facts card',
+			(d) => {
+				d.fun = { ...d.fun, biggest_commit: null, reverts: [], most_reverted: null, feelings: [], no_clue_count: 0, funniest: null };
+				d.top_files = [];
+			},
+			without('facts')
+		]
+	])('%s', (_, mutate, expected) => {
+		const d = mixedDeck();
+		mutate(d);
+		expect(selectCards(d)).toEqual(expected);
+	});
+});
+
+describe('typeMonths', () => {
+	test.each<[string, [number, number][], { from: number; to: number; total: number } | null]>([
+		['started partway through the year', [[5, 0], [4, 0], [6, 3], [8, 8]], { from: 1, to: 2, total: 9 }],
+		['conventional from the first month', [[5, 2], [4, 4]], null],
+		['never conventional', [[5, 0], [4, 0]], null]
+	])('%s', (_, months, before) => {
+		const d = mixedDeck();
+		d.conventional_by_month = months.map(([total, conventional], i) => ({ month: i + 1, total, conventional }));
+		expect(typeMonths(d).before).toEqual(before);
+	});
+});
