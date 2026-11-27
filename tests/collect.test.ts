@@ -154,7 +154,8 @@ test('collector: clone in file mode through aggregate', async () => {
 		onProgress: (p) => progress.push(p.current)
 	});
 	expect(result).toEqual({ status: 'synced', commits: 13, repos: 3, skipped: 1 });
-	expect(progress).toEqual(['fresh', 'quiet', 'empty', 'app-fork', 'app', null]);
+	expect(new Set(progress)).toEqual(new Set(['fresh', 'quiet', 'empty', 'app-fork', 'app', null]));
+	expect(progress.at(-1)).toBeNull();
 	expect(readdirSync(workDir)).toEqual([]);
 
 	const d: DeckData = getDeck(db, 4242)!.data;

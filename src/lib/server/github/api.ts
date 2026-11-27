@@ -70,14 +70,23 @@ export interface ClientDeps {
 
 export class GithubClient {
 	private tokens: GithubTokens | null = null;
+	private refreshing: Promise<string> | null = null;
 	private readonly deps: ClientDeps;
 
 	constructor(deps: ClientDeps) {
 		this.deps = deps;
 	}
 
-	/** A usable access token, refreshed if needed. */
-	async accessToken(): Promise<string> {
+	/**
+	 * A usable access token, refreshed if needed. Refresh tokens are single
+	 * use, so concurrent callers share one in-flight refresh.
+	 */
+	accessToken(): Promise<string> {
+		this.refreshing ??= this.freshToken().finally(() => (this.refreshing = null));
+		return this.refreshing;
+	}
+
+	private async freshToken(): Promise<string> {
 		const { db, key, app, userId, now } = this.deps;
 		this.tokens ??= loadTokens(db, key, userId);
 		if (!this.tokens) throw new ReauthRequired('no tokens stored');

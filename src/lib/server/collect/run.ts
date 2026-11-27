@@ -98,10 +98,13 @@ export async function syncUser(db: Db, userId: number, opts: SyncOptions = {}): 
 	};
 
 	const progress: SyncProgress = { repos_total: planned.length, repos_done: 0, current: null };
-	const histories: RepoHistory[] = [];
-	for (const { repo, label } of planned) {
-		opts.signal?.throwIfAborted();
-		opts.onProgress?.({ ...progress, current: label });
+	const active = new Set<string>();
+	const report = () => opts.onProgress?.({ ...progress, current: [...active].at(-1) ?? null });
+	// Slots stay in planned order so dedupe, which keeps the first repo to claim a SHA, is deterministic.
+	const results: (RepoHistory | SkippedRepo | undefined)[] = new Array(planned.length);
+	let next = 0;
+	let failed = false;
+	const fetchOne = async ({ repo, label }: Planned): Promise<RepoHistory | SkippedRepo> => {
 		const createdThisYear = (repo.created_at ?? '').startsWith(`${year}-`);
 		try {
 			const log = await fetchHistory({
@@ -113,12 +116,38 @@ export async function syncUser(db: Db, userId: number, opts: SyncOptions = {}): 
 				wantOldest: createdThisYear && !repo.fork,
 				signal: opts.signal
 			});
-			histories.push({ repo: label, private: repo.private, fork: repo.fork, createdThisYear, oldest: log.oldest, commits: log.commits });
+			return { repo: label, private: repo.private, fork: repo.fork, createdThisYear, oldest: log.oldest, commits: log.commits };
 		} catch (err) {
 			if (!(err instanceof GitFailure)) throw err;
-			skipped.push({ repo: label, private: repo.private, reason: err.reason });
+			return { repo: label, private: repo.private, reason: err.reason };
 		}
-		progress.repos_done++;
+	};
+	const lane = async () => {
+		while (next < planned.length && !failed) {
+			opts.signal?.throwIfAborted();
+			const i = next++;
+			const { label } = planned[i];
+			active.add(label);
+			report();
+			try {
+				results[i] = await fetchOne(planned[i]);
+			} catch (err) {
+				failed = true;
+				throw err;
+			} finally {
+				active.delete(label);
+			}
+			progress.repos_done++;
+			report();
+		}
+	};
+	await Promise.all(Array.from({ length: Math.min(cfg.cloneConcurrency, planned.length) }, lane));
+
+	const histories: RepoHistory[] = [];
+	for (const r of results) {
+		if (!r) continue;
+		if ('reason' in r) skipped.push(r);
+		else histories.push(r);
 	}
 	opts.onProgress?.({ ...progress, current: null });
 

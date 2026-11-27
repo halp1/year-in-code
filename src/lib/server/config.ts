@@ -38,6 +38,7 @@ const schema = z
 		MAX_REPO_KB: int(1_500_000),
 		MAX_REPOS: int(200),
 		WORKER_CONCURRENCY: int(2),
+		CLONE_CONCURRENCY: int(4),
 		SWEEP_HOURS: int(24),
 		WORK_DIR: z.preprocess(blankToUndefined, z.string().default('/tmp/in-code')),
 		CLOCK_OVERRIDE: z.preprocess(blankToUndefined, z.iso.datetime({ offset: true }).optional()),
@@ -76,6 +77,8 @@ export interface Config {
 	maxRepoKb: number;
 	maxRepos: number;
 	workerConcurrency: number;
+	/** Repos cloned at once inside one sync. Total git processes is this times workerConcurrency. */
+	cloneConcurrency: number;
 	sweepHours: number;
 	workDir: string;
 	clockOverrideMs: number | null;
@@ -114,6 +117,7 @@ export function parseConfig(env: Env): Config {
 		maxRepoKb: e.MAX_REPO_KB,
 		maxRepos: e.MAX_REPOS,
 		workerConcurrency: e.WORKER_CONCURRENCY,
+		cloneConcurrency: e.CLONE_CONCURRENCY,
 		sweepHours: e.SWEEP_HOURS,
 		workDir: e.WORK_DIR,
 		clockOverrideMs: e.CLOCK_OVERRIDE ? Date.parse(e.CLOCK_OVERRIDE) : null
