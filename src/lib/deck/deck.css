@@ -403,6 +403,9 @@
 	.deck .rank li {
 		padding: 6px 0;
 	}
+	.deck .rank li:nth-child(n + 9) {
+		display: none;
+	}
 }
 
 /* Reduced motion, by preference or with ?still. Everything lands in its final state. */

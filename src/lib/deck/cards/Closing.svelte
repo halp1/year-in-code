@@ -18,6 +18,7 @@
 			.filter(([, n]) => n > 0)
 			.sort(([a, x], [b, y]) => y - x || a.localeCompare(b))
 	);
+	const by = $derived(owner && data.identities.length ? ` by ${list(data.identities)}` : '');
 	const through = $derived(data.through_at ? `${dshort(data.through_at.slice(0, 10))}, ${data.through_at.slice(0, 4)}` : '');
 </script>
 
@@ -29,10 +30,7 @@
 	<details class="fine rise" style:--i={2}>
 		<summary>How this was counted</summary>
 		<ul>
-			<li>
-				Commits dated {data.year}{#if owner && data.identities.length}
-					by {list(data.identities)}{/if}, from every branch, in repos where the app is installed.
-			</li>
+			<li>Commits dated {data.year}{by}, from every branch, in repos where the app is installed.</li>
 			{#if others.length}
 				<li>
 					Left out {plural(sum(others.map(([, n]) => n)), 'commit')} by other authors in {list(others.map(([r, n]) => `${r} (${fmt(n)})`))}.
