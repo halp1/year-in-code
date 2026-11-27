@@ -5,17 +5,19 @@ import { nowMs, nowSec } from '$lib/server/clock';
 import { getDb } from '$lib/server/db';
 import { enqueue, latestJob } from '$lib/server/jobs/queue';
 import { statusFor } from '$lib/server/status';
+import { discoverInstallation } from '$lib/server/installations';
 import { getUser } from '$lib/server/users';
 import { reposHref } from './settings/links';
 import type { Actions, PageServerLoad } from './$types';
 
-export const load: PageServerLoad = ({ locals, setHeaders }) => {
+export const load: PageServerLoad = async ({ locals, setHeaders }) => {
 	setHeaders({ 'cache-control': 'no-store' });
 	const c = config();
 	const now = nowMs();
 	const base = { now, releaseAt: c.releaseAtMs, released: gate().released(now), year: c.deckYear };
-	const user = locals.user && getUser(getDb(), locals.user.id);
+	let user = locals.user && getUser(getDb(), locals.user.id);
 	if (!user) return { ...base, account: null };
+	if (await discoverInstallation(getDb(), user, nowSec())) user = getUser(getDb(), user.id)!;
 	return {
 		...base,
 		account: {

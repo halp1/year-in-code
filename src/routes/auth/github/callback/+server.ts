@@ -9,7 +9,8 @@ import { nowSec } from '$lib/server/clock';
 import { safeEqual } from '$lib/server/crypto';
 import { getDb } from '$lib/server/db';
 import { githubClientFor, installUrl, oauthApp } from '$lib/server/github';
-import type { GhInstallation, GhUser } from '$lib/server/github/api';
+import type { GhUser } from '$lib/server/github/api';
+import { pickInstallation } from '$lib/server/installations';
 import { exchangeCode } from '$lib/server/github/oauth';
 import { enqueue } from '$lib/server/jobs/queue';
 import { createSession, destroySession } from '$lib/server/sessions';
@@ -30,12 +31,6 @@ async function fetchUser(accessToken: string): Promise<GhUser> {
 	});
 	if (!res.ok) throw new Error(`GitHub /user returned ${res.status}`);
 	return (await res.json()) as GhUser;
-}
-
-/** The user's own account installation if there is one, else the first. */
-function pickInstallation(installations: GhInstallation[], userId: number): number | null {
-	const own = installations.find((i) => i.account?.id === userId);
-	return (own ?? installations[0])?.id ?? null;
 }
 
 export const GET: RequestHandler = async ({ url, cookies, locals }) => {

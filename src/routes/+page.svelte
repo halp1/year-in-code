@@ -11,7 +11,8 @@
 
 	let status = $derived(data.account?.status ?? null);
 	const sync = $derived(status?.sync ?? null);
-	const active = $derived(sync?.state === 'queued' || sync?.state === 'syncing');
+	const waiting = $derived(sync?.state === 'no_installation');
+	const active = $derived(waiting || sync?.state === 'queued' || sync?.state === 'syncing');
 
 	$effect(() => {
 		if (!active) return;
@@ -23,12 +24,13 @@
 				if (res.status === 401) return invalidateAll();
 				if (!res.ok) return;
 				const next = (await res.json()) as StatusPayload;
+				const installed = waiting && next.sync.state !== 'no_installation';
 				status = next;
-				if (next.released !== data.released) await invalidateAll();
+				if (installed || next.released !== data.released) await invalidateAll();
 			} catch {
 				// Offline for a moment. The next tick tries again.
 			}
-		}, 2000);
+		}, waiting ? 5000 : 2000);
 		return () => {
 			stopped = true;
 			clearInterval(timer);
