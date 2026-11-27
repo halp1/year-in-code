@@ -50,8 +50,8 @@
 		<h2 id="delete-h">Delete</h2>
 		<ul>
 			<li>
-				<span class="lo">-</span>Delete account in <a href="/settings">settings</a> removes every row about you and
-				revokes the app's access to your GitHub account.
+				<span class="lo">-</span><span>Delete account in <a href="/settings">settings</a> removes every row about you and
+				revokes the app's access to your GitHub account.</span>
 			</li>
 			<li><span class="lo">-</span>Uninstalling the app on GitHub stops all reads, and your deck stays until you delete it.</li>
 		</ul>
