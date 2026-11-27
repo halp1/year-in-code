@@ -119,6 +119,14 @@ export function fail(db: Db, job: JobRow, error: string, now: number, permanent 
 	});
 }
 
+/** Puts a running job back in the queue without spending an attempt, e.g. on worker shutdown. */
+export function release(db: Db, job: JobRow, now: number): void {
+	db.prepare(
+		`UPDATE sync_jobs SET status = 'queued', attempts = MAX(attempts - 1, 0), run_after = ?, heartbeat_at = NULL
+		 WHERE id = ? AND status = 'running'`
+	).run(now, job.id);
+}
+
 /** Jobs whose worker stopped heartbeating are treated as a failed attempt. */
 export function requeueStale(db: Db, now: number): number {
 	const stale = db
