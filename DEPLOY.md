@@ -64,7 +64,7 @@ Email and push are optional. With their variables empty those channels are skipp
 
 1. New Resource, Public Repository (or GitHub App for private repos), `https://github.com/halp1/year-in-code`, branch `main`.
 2. Build Pack: **Docker Compose**, compose file `/docker-compose.yml`. Not Dockerfile, which would run the web server without the worker.
-3. On the `web` service set the domain, e.g. `https://yic.example.com:3000` (the `:3000` tells Coolify the container port). Leave `worker` without a domain.
+3. On the `web` service set the domain, e.g. `https://yic.example.com:3000` (the `:3000` tells Coolify the container port). Leave `worker` without a domain. Behind Cloudflare with SSL mode "Flexible", use `http://` here instead: Cloudflare reaches the origin over plain HTTP, Coolify's proxy redirects that to HTTPS, and the browser loops with "too many redirects". `ORIGIN` stays `https://`.
 4. Fill the environment variables Coolify lists from the compose file. `ORIGIN` must equal the domain exactly, `https://` and no trailing slash. `PUBLIC_VAPID_PUBLIC_KEY` is filled from `VAPID_PUBLIC_KEY`.
 5. Deploy. Both services share the `data` volume. Migrations run on first boot.
 6. Point the GitHub App's callback URL at `ORIGIN/auth/github/callback` and its webhook URL at `ORIGIN/webhooks/github`.
