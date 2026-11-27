@@ -6,6 +6,12 @@
 
 	type Mode = 'loading' | 'unsupported' | 'install' | 'blocked' | 'ready';
 
+	interface Props {
+		/** Called once it is known whether this browser can offer push at all. */
+		onavailable?: (available: boolean) => void;
+	}
+	let { onavailable }: Props = $props();
+
 	let mode = $state<Mode>('loading');
 	let on = $state(false);
 	let busy = $state(false);
@@ -39,8 +45,15 @@
 		return res.ok;
 	}
 
+	$effect(() => {
+		if (mode !== 'loading') onavailable?.(mode !== 'unsupported');
+	});
+
 	onMount(async () => {
-		if (!key) return;
+		if (!key) {
+			mode = 'unsupported';
+			return;
+		}
 		if (isIos() && !standalone()) {
 			mode = 'install';
 			return;

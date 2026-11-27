@@ -7,6 +7,7 @@
 	let { data, form }: PageProps = $props();
 
 	let confirmDelete = $state(false);
+	let pushAvailable = $state(false);
 
 	const refreshLeft = $derived(data.refreshAt === null ? 0 : Math.max(0, data.refreshAt - data.now));
 	const waitFor = (s: number) => (s >= 3600 ? `${Math.ceil(s / 3600)} h` : `${Math.max(1, Math.ceil(s / 60))} min`);
@@ -51,10 +52,9 @@
 		{/if}
 	</section>
 
-	<section aria-labelledby="push-h">
+	<section aria-labelledby="push-h" hidden={!pushAvailable}>
 		<h2 id="push-h">Push at release</h2>
-		<PushToggle />
-		<noscript><p class="note">Push needs JavaScript.</p></noscript>
+		<PushToggle onavailable={(v) => (pushAvailable = v)} />
 	</section>
 
 	{#if data.candidates.length || data.confirmedIdentities.length}
