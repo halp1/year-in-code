@@ -94,7 +94,7 @@ function gitEnv(opts: FetchOptions, url: string): NodeJS.ProcessEnv {
 	return env;
 }
 
-interface RunOptions {
+export interface RunOptions {
 	env: NodeJS.ProcessEnv;
 	timeoutMs: number;
 	signal?: AbortSignal;
@@ -103,7 +103,8 @@ interface RunOptions {
 
 type RunError = ExecFileException & { stderr?: string };
 
-function runRaw(args: string[], o: RunOptions): Promise<Buffer> {
+/** Exported for tests. */
+export function runRaw(args: string[], o: RunOptions): Promise<Buffer> {
 	return new Promise((done, failed) => {
 		const child = execFile(
 			'git',
@@ -122,6 +123,10 @@ function runRaw(args: string[], o: RunOptions): Promise<Buffer> {
 				else done(stdout);
 			}
 		);
+		// git may exit or close stdin before reading all of it (EPIPE). Without a
+		// listener that error is unhandled and kills the worker. The exit status
+		// in the callback above is what decides success.
+		child.stdin?.on('error', () => {});
 		child.stdin?.end(o.input ?? '');
 	});
 }
