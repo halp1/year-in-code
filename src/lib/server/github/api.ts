@@ -130,9 +130,19 @@ export class GithubClient {
 		return this.get<GhUser>('/user');
 	}
 
+	/**
+	 * Empty when the App lacks the "Email addresses" account permission (403).
+	 * Commits then match only the noreply forms and confirmed extra identities.
+	 */
 	async verifiedEmails(): Promise<string[]> {
-		const emails = await this.get<GhEmail[]>('/user/emails?per_page=100');
-		return emails.filter((e) => e.verified).map((e) => e.email.toLowerCase());
+		try {
+			const emails = await this.get<GhEmail[]>('/user/emails?per_page=100');
+			return emails.filter((e) => e.verified).map((e) => e.email.toLowerCase());
+		} catch (err) {
+			if (!(err instanceof GithubHttpError && err.status === 403)) throw err;
+			console.warn('GitHub /user/emails returned 403. Grant the App the "Email addresses: Read-only" account permission.');
+			return [];
+		}
 	}
 
 	async installations(): Promise<GhInstallation[]> {
