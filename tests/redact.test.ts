@@ -15,6 +15,7 @@ describe('redact', () => {
 		expect(pub.identities).toEqual([]);
 		expect(pub.skipped).toEqual([]);
 		expect(pub.fun.top_words).toEqual([]);
+		expect(pub.messages).toEqual({ openers: [['fix', 6, 6], ['add', 4, 4]], counted: 10, counted_public: 10, median_words: 5 });
 	});
 
 	test('private repos get stable aliases ordered by commits, used everywhere', () => {

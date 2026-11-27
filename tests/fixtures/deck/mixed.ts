@@ -84,6 +84,12 @@ export function mixedDeck(): DeckData {
 		],
 		types: { feat: 8, fix: 6, freeform: 16 },
 		type_sequence: [],
+		messages: {
+			openers: [['fix', 14, 6], ['SECRETverb', 9, 0], ['add', 7, 4]],
+			counted: 30,
+			counted_public: 10,
+			median_words: 5
+		},
 		conventional_by_month: Array.from({ length: 12 }, (_, i) => ({
 			month: i + 1,
 			total: per_month_total(i),

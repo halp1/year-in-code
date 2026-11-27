@@ -89,6 +89,18 @@ export function redact(d: DeckData): DeckData {
 		types: { ...d.types },
 		type_sequence: [...d.type_sequence],
 		conventional_by_month: d.conventional_by_month.map((m) => ({ ...m })),
+		// Opening words come from messages, so only public repos count toward them.
+		...(d.messages && {
+			messages: {
+				openers: d.messages.openers
+					.filter(([, , pub]) => pub > 0)
+					.sort((a, b) => b[2] - a[2])
+					.map(([word, , pub]) => [word, pub, pub] as [string, number, number]),
+				counted: d.messages.counted_public,
+				counted_public: d.messages.counted_public,
+				median_words: d.messages.median_words
+			}
+		}),
 		streak: d.streak && { ...d.streak },
 		busiest_day: busy && {
 			date: busy.date,

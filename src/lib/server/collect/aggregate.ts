@@ -9,12 +9,13 @@ import {
 	type DeckData,
 	type DeckRepo,
 	type Feeling,
+	type Messages,
 	type RepoCount,
 	type Revert,
 	type SkippedRepo,
 	type TopFile
 } from '../../deck/types.ts';
-import { CODE_LANGS, commitType, CONVENTIONAL, feelingHits, KNOWN_TYPES, langOf, isGenerated, NO_CLUE } from './classify.ts';
+import { CODE_LANGS, commitType, CONVENTIONAL, feelingHits, KNOWN_TYPES, langOf, isGenerated, NO_CLUE, opener } from './classify.ts';
 import { wallClock, type RawCommit, type WallClock } from './parse.ts';
 
 export interface RepoHistory {
@@ -246,6 +247,8 @@ export function aggregate(input: AggregateInput): DeckData {
 		return { month: i + 1, total, conventional };
 	});
 
+	const messages = messageStats(commits);
+
 	const late = commits.filter((c) => c.hour < 5);
 	let latest: Commit | null = null;
 	for (const c of late) if (!latest || c.hour * 60 + c.minute > latest.hour * 60 + latest.minute) latest = c;
@@ -326,6 +329,7 @@ export function aggregate(input: AggregateInput): DeckData {
 		types: Object.fromEntries(types.mostCommon()),
 		type_sequence: typeSequence,
 		conventional_by_month: conventionalByMonth,
+		messages,
 		streak: longestStreak(commits.map((c) => c.date)),
 		busiest_day: busiestDay(commits, perDay, perDayRepos),
 		top_files: topFiles,
@@ -348,6 +352,33 @@ export function aggregate(input: AggregateInput): DeckData {
 		},
 		excluded: { duplicate_commits: dupes, other_author_commits: other },
 		skipped: input.skipped
+	};
+}
+
+function messageStats(commits: Commit[]): Messages {
+	const all = new Counter<string>();
+	const pub = new Counter<string>();
+	let counted = 0;
+	let countedPublic = 0;
+	const lengths: number[] = [];
+	for (const c of commits) {
+		if (c.merge) continue;
+		lengths.push(c.subject.trim().split(/\s+/).filter(Boolean).length);
+		const word = opener(c.subject, false);
+		if (!word) continue;
+		all.add(word);
+		counted++;
+		if (!c.private) {
+			pub.add(word);
+			countedPublic++;
+		}
+	}
+	lengths.sort((a, b) => a - b);
+	return {
+		openers: all.mostCommon(20).map(([w, n]) => [w, n, pub.get(w) ?? 0]),
+		counted,
+		counted_public: countedPublic,
+		median_words: lengths.length ? lengths[Math.floor((lengths.length - 1) / 2)] : 0
 	};
 }
 

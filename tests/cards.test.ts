@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'vitest';
-import { selectCards, typeMonths, type CardId } from '../src/lib/deck/cards.ts';
+import { messageStory, selectCards, typeMonths, type CardId } from '../src/lib/deck/cards.ts';
 import type { DeckData } from '../src/lib/deck/types.ts';
 import { mixedDeck } from './fixtures/deck/mixed.ts';
 
@@ -58,5 +58,26 @@ describe('typeMonths', () => {
 		const d = mixedDeck();
 		d.conventional_by_month = months.map(([total, conventional], i) => ({ month: i + 1, total, conventional }));
 		expect(typeMonths(d).before).toEqual(before);
+	});
+});
+
+describe('messageStory', () => {
+	const conv = (latest: [number, number]) => (d: DeckData) => {
+		d.conventional_by_month = d.conventional_by_month.map((m) => ({ ...m, conventional: 0 }));
+		d.conventional_by_month[10] = { month: 11, total: latest[0], conventional: latest[1] };
+	};
+	test.each<[string, (d: DeckData) => void, string | null]>([
+		['mostly conventional lately keeps the prefix chart', conv([6, 5]), 'conventional'],
+		['never conventional tells the opening words', conv([6, 0]), 'openers'],
+		['a little conventional still tells the opening words', conv([6, 1]), 'openers'],
+		['too few messages with no prefixes drops the card', (d) => (conv([6, 0])(d), (d.messages!.counted = 4)), null],
+		['older decks without opener data fall back to the prefix chart', (d) => delete d.messages, 'conventional'],
+		['older decks with no prefixes drop the card', (d) => (conv([6, 0])(d), delete d.messages), null],
+		['fewer than 10 commits drops the card', (d) => (d.totals.commits = 9), null]
+	])('%s', (_, mutate, kind) => {
+		const d = mixedDeck();
+		mutate(d);
+		expect(messageStory(d)?.kind ?? null).toBe(kind);
+		expect(selectCards(d).includes('types')).toBe(kind !== null);
 	});
 });

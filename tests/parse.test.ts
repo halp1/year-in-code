@@ -1,6 +1,6 @@
 import { describe, expect, test } from 'vitest';
 import { aggregate, longestStreak } from '../src/lib/server/collect/aggregate.ts';
-import { commitType, feelingHits, isGenerated, langOf } from '../src/lib/server/collect/classify.ts';
+import { commitType, feelingHits, isGenerated, langOf, opener } from '../src/lib/server/collect/classify.ts';
 import { parseLog, resolvePath, wallClock, type RawCommit } from '../src/lib/server/collect/parse.ts';
 
 test.each([
@@ -47,6 +47,26 @@ test.each([
 	['IDK, no clue', 2]
 ])('feelingHits(%s)', (subject, hits) => {
 	expect(feelingHits(subject)).toBe(hits);
+});
+
+test.each<[string, boolean, string | null]>([
+	['feat(parser): add numstat', false, 'feat'],
+	['Fixed the login redirect', false, 'fix'],
+	['fixes #12', false, 'fix'],
+	['Updating deps', false, 'update'],
+	['Removed dead code', false, 'remove'],
+	['formatting pass', false, 'format'],
+	['stopped the crash', false, 'stopped'],
+	['tries a new cache', false, 'try'],
+	['WIP', false, 'wip'],
+	['parser: handle empty input', false, 'handle'],
+	['- tidy up', false, 'tidy'],
+	['Initial commit', false, 'initial'],
+	["Merge branch 'main'", true, null],
+	['🚀', false, null],
+	['v1.2.3', false, null]
+])('opener(%j)', (subject, merge, want) => {
+	expect(opener(subject, merge)).toBe(want);
 });
 
 describe('longestStreak', () => {

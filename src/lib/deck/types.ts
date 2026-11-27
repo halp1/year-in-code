@@ -102,6 +102,19 @@ export interface SkippedRepo {
 	reason: string;
 }
 
+/** `[word, commits, commits in public repos]`. The public count lets redaction drop words seen only in private messages. */
+export type Opener = [word: string, commits: number, public_commits: number];
+
+export interface Messages {
+	/** Most common first, up to 20. */
+	openers: Opener[];
+	/** Non-merge commits that have an opener, all repos and public repos only. */
+	counted: number;
+	counted_public: number;
+	/** Median words in a commit subject. */
+	median_words: number;
+}
+
 export interface DeckData {
 	schema_version: typeof SCHEMA_VERSION;
 	year: number;
@@ -126,6 +139,8 @@ export interface DeckData {
 	types: Record<string, number>;
 	type_sequence: string[];
 	conventional_by_month: { month: number; total: number; conventional: number }[];
+	/** How messages start. Absent in decks built before it existed. */
+	messages?: Messages;
 	/** Null with zero commits. */
 	streak: { days: number; start: string; end: string } | null;
 	busiest_day: BusiestDay | null;

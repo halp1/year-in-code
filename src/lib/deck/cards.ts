@@ -114,6 +114,29 @@ export function typeMonths(d: DeckData): TypeMonths {
 	return { months, last, before };
 }
 
+/**
+ * Which story the commit messages card tells. `conventional` when a real
+ * share of the latest month uses feat/fix prefixes, `openers` for everyone
+ * else (the words messages start with), null when neither has enough data.
+ */
+export type MessageStory =
+	| { kind: 'conventional' }
+	| { kind: 'openers'; openers: { word: string; n: number }[]; counted: number; median: number };
+
+const MIN_OPENER_COMMITS = 10;
+
+export function messageStory(d: DeckData): MessageStory | null {
+	if (d.totals.commits < 10) return null;
+	const tm = typeMonths(d);
+	const convTotal = sum(tm.months.map((m) => m.conventional));
+	const conventional = tm.last !== null && convTotal > 0 && pct(tm.last.conventional, tm.last.total) >= 60;
+	const m = d.messages;
+	if (!m || conventional) return tm.last && convTotal > 0 ? { kind: 'conventional' } : null;
+	const openers = m.openers.filter(([, n]) => n > 0).map(([word, n]) => ({ word, n }));
+	if (m.counted < MIN_OPENER_COMMITS || openers.length < 2) return tm.last && convTotal > 0 ? { kind: 'conventional' } : null;
+	return { kind: 'openers', openers, counted: m.counted, median: m.median_words };
+}
+
 export const TYPE_ORDER = ['feat', 'fix', 'docs', 'chore', 'test', 'build', 'style', 'refactor', 'ci', 'perf', 'revert', 'merge'];
 
 export function typeCounts(d: DeckData): [string, number][] {
@@ -179,7 +202,7 @@ export function selectCards(d: DeckData): CardId[] {
 	ids.push('clock');
 	if (d.late_night.count >= 1) ids.push('latenight');
 	if (codeLanguages(d).length) ids.push('languages');
-	if (d.totals.commits >= 10 && typeMonths(d).last) ids.push('types');
+	if (messageStory(d)) ids.push('types');
 	if ((d.streak?.days ?? 0) >= 2) ids.push('streak');
 	if (d.busiest_day?.repos.length) ids.push('busiest');
 	if (funFacts(d).length) ids.push('facts');
@@ -215,7 +238,7 @@ const LABELS: Record<CardId, string> = {
 	clock: 'hours',
 	latenight: 'after midnight',
 	languages: 'languages',
-	types: 'types',
+	types: 'messages',
 	streak: 'streak',
 	busiest: 'busiest day',
 	facts: 'the log remembers',
