@@ -1,32 +1,52 @@
+# Coolify deploys this file with the "Docker Compose" build pack. Every
+# ${VAR} below shows up in Coolify's environment variable UI. Locally,
+# `docker compose up` fills them from .env and docker-compose.override.yml
+# publishes the port.
+
+x-env: &env
+  NODE_ENV: production
+  DATABASE_PATH: /app/data/in-code.db
+  WORK_DIR: /tmp/in-code
+  ORIGIN: ${ORIGIN:?set ORIGIN to the public https URL}
+  GITHUB_CLIENT_ID: ${GITHUB_CLIENT_ID:?}
+  GITHUB_CLIENT_SECRET: ${GITHUB_CLIENT_SECRET:?}
+  GITHUB_APP_SLUG: ${GITHUB_APP_SLUG:?}
+  GITHUB_WEBHOOK_SECRET: ${GITHUB_WEBHOOK_SECRET:?}
+  TOKEN_ENC_KEY: ${TOKEN_ENC_KEY:?}
+  RELEASE_AT: ${RELEASE_AT:-2026-12-15T17:00:00Z}
+  DECK_YEAR: ${DECK_YEAR:-2026}
+  ADMIN_GITHUB_IDS: ${ADMIN_GITHUB_IDS:-}
+  RESEND_API_KEY: ${RESEND_API_KEY:-}
+  EMAIL_FROM: ${EMAIL_FROM:-}
+  VAPID_PUBLIC_KEY: ${VAPID_PUBLIC_KEY:-}
+  VAPID_PRIVATE_KEY: ${VAPID_PRIVATE_KEY:-}
+  VAPID_SUBJECT: ${VAPID_SUBJECT:-}
+  PUBLIC_VAPID_PUBLIC_KEY: ${VAPID_PUBLIC_KEY:-}
+  MAX_REPO_KB: ${MAX_REPO_KB:-1500000}
+  MAX_REPOS: ${MAX_REPOS:-200}
+  WORKER_CONCURRENCY: ${WORKER_CONCURRENCY:-2}
+  SWEEP_HOURS: ${SWEEP_HOURS:-24}
+
 services:
   web:
     build: .
-    image: in-code:latest
     command: ["node", "build/index.js"]
-    env_file: .env
-    environment:
-      NODE_ENV: production
-      DATABASE_PATH: /app/data/in-code.db
-    ports:
-      - "3000:3000"
+    environment: *env
+    expose:
+      - "3000"
     volumes:
       - data:/app/data
     restart: unless-stopped
 
   worker:
-    image: in-code:latest
-    depends_on:
-      - web
+    build: .
     command: ["node", "scripts/worker.ts"]
-    env_file: .env
-    environment:
-      NODE_ENV: production
-      DATABASE_PATH: /app/data/in-code.db
-      WORK_DIR: /tmp/in-code
+    environment: *env
     volumes:
       - data:/app/data
     healthcheck:
       disable: true
+    stop_grace_period: 30s
     restart: unless-stopped
 
 volumes:

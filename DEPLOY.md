@@ -60,14 +60,27 @@ Email and push are optional. With their variables empty those channels are skipp
 
 ## 5. Run
 
+### On Coolify
+
+1. New Resource, Public Repository (or GitHub App for private repos), `https://github.com/halp1/year-in-code`, branch `main`.
+2. Build Pack: **Docker Compose**, compose file `/docker-compose.yml`. Not Dockerfile, which would run the web server without the worker.
+3. On the `web` service set the domain, e.g. `https://yic.example.com:3000` (the `:3000` tells Coolify the container port). Leave `worker` without a domain.
+4. Fill the environment variables Coolify lists from the compose file. `ORIGIN` must equal the domain exactly, `https://` and no trailing slash. `PUBLIC_VAPID_PUBLIC_KEY` is filled from `VAPID_PUBLIC_KEY`.
+5. Deploy. Both services share the `data` volume. Migrations run on first boot.
+6. Point the GitHub App's callback URL at `ORIGIN/auth/github/callback` and its webhook URL at `ORIGIN/webhooks/github`.
+
+The ARM build works too, `@resvg/resvg-js` ships Linux x64 and arm64 binaries.
+
+### Anywhere else
+
 ```sh
-docker compose up -d --build
+docker compose up -d --build    # docker-compose.override.yml publishes :3000
 docker compose logs -f worker
 ```
 
 `ORIGIN` must be the exact public URL (scheme and host, no trailing slash). Form actions and links depend on it. Put a TLS proxy in front of port 3000.
 
-Admin tasks run inside the container:
+Admin tasks run inside the worker container (on Coolify, use its Terminal tab on `worker`):
 
 ```sh
 docker compose exec worker node scripts/admin.ts list

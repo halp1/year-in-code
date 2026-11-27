@@ -1,0 +1,5 @@
+# Local only. Docker Compose merges this automatically, Coolify does not.
+services:
+  web:
+    ports:
+      - "3000:3000"
