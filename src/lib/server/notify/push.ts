@@ -1,5 +1,5 @@
 /** Release web push through `web-push` with VAPID. */
-import webpush from 'web-push';
+import { sendNotification } from 'web-push';
 
 export interface PushSubscriptionRow {
 	endpoint: string;
@@ -15,7 +15,7 @@ export const PUSH_TTL = 24 * 60 * 60;
 export function webPushSender(vapid: { publicKey: string; privateKey: string; subject: string }): PushSender {
 	return async (sub, payload) => {
 		try {
-			await webpush.sendNotification({ endpoint: sub.endpoint, keys: { p256dh: sub.p256dh, auth: sub.auth } }, payload, {
+			await sendNotification({ endpoint: sub.endpoint, keys: { p256dh: sub.p256dh, auth: sub.auth } }, payload, {
 				TTL: PUSH_TTL,
 				vapidDetails: vapid,
 				timeout: 15_000
