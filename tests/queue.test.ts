@@ -3,7 +3,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { afterEach, expect, test } from 'vitest';
 import { createMemoryDb, openMigratedFile } from '../src/lib/server/db/index.ts';
-import { claim, complete, enqueue, fail, heartbeat, requeueStale, STALE_AFTER } from '../src/lib/server/jobs/queue.ts';
+import { claim, complete, enqueue, fail, heartbeat, releaseOrphans, requeueStale, STALE_AFTER } from '../src/lib/server/jobs/queue.ts';
 import { addUser } from './helpers.ts';
 
 const dirs: string[] = [];
@@ -72,4 +72,19 @@ test('stale jobs are requeued with backoff and fail for good after three attempt
 	const retry = claim(db, now)!;
 	fail(db, retry, 'needs reauth', now, true);
 	expect(db.prepare(`SELECT COUNT(*) AS n FROM sync_jobs WHERE status = 'failed'`).get()).toEqual({ n: 2 });
+});
+
+test('a redeployed worker resumes jobs the old one left running, without spending an attempt', () => {
+	const db = createMemoryDb();
+	addUser(db, 1);
+	addUser(db, 2);
+	enqueue(db, 1, 'initial', 100);
+	enqueue(db, 2, 'refresh', 100);
+	const job = claim(db, 100)!;
+	heartbeat(db, job.id, 130, { repos_total: 70, repos_done: 30, current: 'clipfarm' });
+
+	expect(releaseOrphans(db, 140)).toBe(1);
+	const again = claim(db, 140)!;
+	expect([again.id, again.attempts, again.progress]).toEqual([job.id, 1, null]);
+	expect(db.prepare(`SELECT status FROM sync_jobs WHERE user_id = 2`).get()).toEqual({ status: 'queued' });
 });

@@ -62,7 +62,7 @@ Identity (`collect/identity.ts`): a commit is the user's when the author email i
 
 Output contract: `src/lib/deck/types.ts` (already built). Raw commits are never stored.
 
-Queue (`jobs/queue.ts`, already built) and worker (`scripts/worker.ts`): atomic claims, heartbeat every 30 s, stale after 10 min, 3 attempts, backoff 1, 5, 30 min. `progress` JSON holds `{repos_total, repos_done, current}`. The worker loop also runs the release sweep and the release notifier. Priorities: initial and webhook 0, refresh 1, sweep 2.
+Queue (`jobs/queue.ts`, already built) and worker (`scripts/worker.ts`): atomic claims, heartbeat every 30 s, stale after 2 min (running jobs are released when the worker boots), 3 attempts, backoff 1, 5, 30 min. `progress` JSON holds `{repos_total, repos_done, current}`. The worker loop also runs the release sweep and the release notifier. Priorities: initial and webhook 0, refresh 1, sweep 2.
 
 Sweep: from `RELEASE_AT - SWEEP_HOURS` until release, enqueue a sweep job for every connected user whose deck is older than the window start. After release, user refresh is limited to once per 6 h.
 

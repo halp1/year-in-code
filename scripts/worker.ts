@@ -8,7 +8,7 @@ import { config } from '../src/lib/server/config.ts';
 import { getDb, closeDb } from '../src/lib/server/db/index.ts';
 import { nowMs, nowSec } from '../src/lib/server/clock.ts';
 import { ReauthRequired } from '../src/lib/server/github/api.ts';
-import { claim, complete, fail, heartbeat, release, requeueStale, type JobRow } from '../src/lib/server/jobs/queue.ts';
+import { claim, complete, fail, heartbeat, release, releaseOrphans, requeueStale, type JobRow } from '../src/lib/server/jobs/queue.ts';
 import { runSweep } from '../src/lib/server/jobs/sweep.ts';
 import { wipeWorkDir } from '../src/lib/server/collect/git.ts';
 import { syncUser } from '../src/lib/server/collect/run.ts';
@@ -22,6 +22,8 @@ const TICK_MS = 15_000;
 const cfg = config();
 const db = getDb();
 await wipeWorkDir(cfg.workDir);
+
+const orphans = releaseOrphans(db, nowSec());
 
 const shutdown = new AbortController();
 const running = new Map<number, Promise<void>>();
@@ -99,7 +101,7 @@ for (const signal of ['SIGTERM', 'SIGINT'] as const) {
 	});
 }
 
-log(`worker started, concurrency ${cfg.workerConcurrency}`);
+log(`worker started, concurrency ${cfg.workerConcurrency}${orphans ? `, resumed ${orphans} interrupted jobs` : ''}`);
 while (!shutdown.signal.aborted) {
 	try {
 		const stale = requeueStale(db, nowSec());

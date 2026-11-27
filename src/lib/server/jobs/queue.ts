@@ -8,7 +8,8 @@ import type { SyncProgress } from '../../deck/types.ts';
 export type JobKind = 'initial' | 'refresh' | 'sweep' | 'webhook';
 export const PRIORITY: Record<JobKind, number> = { initial: 0, webhook: 0, refresh: 1, sweep: 2 };
 export const MAX_ATTEMPTS = 3;
-export const STALE_AFTER = 10 * 60;
+/** Heartbeats come every 30 s, so two minutes of silence means the worker is gone. */
+export const STALE_AFTER = 2 * 60;
 const BACKOFF = [60, 5 * 60, 30 * 60];
 
 export interface JobRow {
@@ -125,6 +126,20 @@ export function release(db: Db, job: JobRow, now: number): void {
 		`UPDATE sync_jobs SET status = 'queued', attempts = MAX(attempts - 1, 0), run_after = ?, heartbeat_at = NULL
 		 WHERE id = ? AND status = 'running'`
 	).run(now, job.id);
+}
+
+/**
+ * On worker boot, every running job belongs to a worker that no longer
+ * exists (one worker process per database), e.g. after a redeploy. They go
+ * straight back to the queue without spending an attempt.
+ */
+export function releaseOrphans(db: Db, now: number): number {
+	return db
+		.prepare(
+			`UPDATE sync_jobs SET status = 'queued', attempts = MAX(attempts - 1, 0), run_after = ?, heartbeat_at = NULL
+			 WHERE status = 'running'`
+		)
+		.run(now).changes;
 }
 
 /** Jobs whose worker stopped heartbeating are treated as a failed attempt. */
