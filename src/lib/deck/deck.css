@@ -1,0 +1,454 @@
+/* Shared deck styles, global but scoped under .deck. Card-specific rules live in each card component. */
+
+.deck .scroller {
+	height: 100svh;
+	overflow-y: auto;
+	scroll-snap-type: y mandatory;
+	scroll-behavior: smooth;
+	overscroll-behavior: contain;
+	scrollbar-width: none;
+}
+.deck .scroller::-webkit-scrollbar {
+	display: none;
+}
+.deck .card {
+	--fg: var(--paper);
+	--muted: rgba(240, 235, 223, 0.62);
+	--faint: rgba(240, 235, 223, 0.1);
+	--hi: var(--add);
+	--lo: var(--rem);
+	position: relative;
+	min-height: 100svh;
+	scroll-snap-align: start;
+	scroll-snap-stop: always;
+	background: var(--bg, var(--ink));
+	color: var(--fg);
+	padding: calc(var(--pad) + 16px) var(--pad) calc(var(--pad) + 24px);
+	display: flex;
+	flex-direction: column;
+	justify-content: center;
+}
+.deck .card.ink {
+	--bg: var(--ink);
+}
+.deck .card.ink2 {
+	--bg: var(--ink-2);
+}
+.deck .card.paper {
+	--bg: var(--paper);
+	--fg: var(--ink);
+	--muted: rgba(19, 18, 16, 0.62);
+	--faint: rgba(19, 18, 16, 0.1);
+	--hi: var(--add-deep);
+	--lo: var(--rem-deep);
+}
+.deck .card.green {
+	--bg: var(--add);
+	--fg: var(--ink);
+	--muted: rgba(19, 18, 16, 0.68);
+	--faint: rgba(19, 18, 16, 0.14);
+	--hi: var(--ink);
+	--lo: var(--ink);
+}
+.deck .card.red {
+	--bg: var(--rem);
+	--fg: var(--ink);
+	--muted: rgba(19, 18, 16, 0.7);
+	--faint: rgba(19, 18, 16, 0.15);
+	--hi: var(--ink);
+	--lo: var(--ink);
+}
+
+.deck .wrap {
+	width: 100%;
+	max-width: 1240px;
+	margin: 0 auto;
+}
+.deck .split {
+	display: grid;
+	grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+	gap: clamp(24px, 5vw, 80px);
+	align-items: center;
+}
+.deck .split.even {
+	grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+}
+
+.deck .hunk {
+	font: 500 13px/1 var(--mono);
+	color: var(--muted);
+	margin-bottom: 20px;
+}
+.deck .hunk b {
+	font-weight: 500;
+	color: var(--hi);
+}
+.deck .big {
+	max-width: 100%;
+	font-family: var(--display);
+	font-weight: 800;
+	font-stretch: var(--display-stretch);
+	font-size: clamp(72px, min(19vw, 30vh), 248px);
+	line-height: 0.84;
+	letter-spacing: -0.02em;
+	font-variant-numeric: tabular-nums;
+	white-space: nowrap;
+}
+.deck .big.word {
+	font-size: clamp(64px, min(14vw, 24vh), 196px);
+}
+.deck .big.title {
+	font-size: clamp(80px, min(22vw, 27vh), 300px);
+	white-space: normal;
+}
+.deck .big.head {
+	font-size: clamp(52px, 8.5vw, 120px);
+	line-height: 0.9;
+	white-space: normal;
+}
+.deck .big.mid {
+	font-size: clamp(64px, min(13vw, 18vh), 168px);
+}
+.deck .lede {
+	font-size: clamp(20px, 2.4vw, 30px);
+	line-height: 1.25;
+	font-weight: 500;
+	margin-top: 16px;
+	max-width: 22ch;
+}
+.deck .note {
+	font-size: clamp(15px, 1.4vw, 18px);
+	line-height: 1.45;
+	color: var(--muted);
+	margin-top: 16px;
+	max-width: 40ch;
+}
+.deck .note strong {
+	color: var(--fg);
+	font-weight: 500;
+}
+.deck .mono {
+	font-family: var(--mono);
+}
+.deck .hi {
+	color: var(--hi);
+}
+.deck .lo {
+	color: var(--lo);
+}
+
+.deck .rise {
+	opacity: 0;
+	transform: translateY(12px);
+	transition:
+		opacity 0.6s var(--ease),
+		transform 0.6s var(--ease);
+	transition-delay: calc(var(--i, 0) * 90ms);
+}
+.deck .card.in .rise {
+	opacity: 1;
+	transform: none;
+}
+
+/* ranked lists: repos and languages */
+.deck .rank {
+	list-style: none;
+	display: grid;
+}
+.deck .rank li {
+	display: grid;
+	grid-template-columns: 2.5ch minmax(0, 11rem) minmax(0, 1fr) 4ch;
+	gap: 12px;
+	align-items: center;
+	padding: 8px 0;
+	border-top: 1px solid var(--faint);
+	font-size: 15px;
+}
+.deck .rank .k {
+	font: 500 12px var(--mono);
+	color: var(--muted);
+}
+.deck .rank .name {
+	font-family: var(--mono);
+	font-size: 14px;
+	overflow: hidden;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+}
+.deck .rank .name small {
+	font-family: var(--body);
+	color: var(--muted);
+	font-size: 12px;
+	margin-left: 8px;
+}
+.deck .rank .n {
+	font: 500 14px var(--mono);
+	text-align: right;
+	font-variant-numeric: tabular-nums;
+}
+.deck .track {
+	height: 8px;
+	border-radius: 4px;
+	background: var(--faint);
+	overflow: hidden;
+}
+.deck .track b {
+	display: block;
+	height: 100%;
+	background: var(--fg);
+	opacity: 0.55;
+	border-radius: 4px;
+	transform: scaleX(0);
+	transform-origin: left;
+	transition: transform 0.8s var(--ease);
+	transition-delay: calc(var(--i, 0) * 40ms);
+}
+.deck .track b.top {
+	background: var(--hi);
+	opacity: 1;
+}
+.deck .card.in .track b {
+	transform: scaleX(var(--w));
+}
+
+/* progress and controls */
+.deck .bar {
+	position: fixed;
+	top: 0;
+	left: 0;
+	right: 0;
+	display: flex;
+	gap: 4px;
+	padding: 12px var(--pad) 0;
+	z-index: 5;
+	pointer-events: none;
+}
+.deck .bar i {
+	flex: 1;
+	height: 3px;
+	border-radius: 2px;
+	background: rgba(128, 128, 128, 0.35);
+	overflow: hidden;
+}
+.deck .bar i::after {
+	content: '';
+	display: block;
+	height: 100%;
+	width: 100%;
+	background: var(--barfg, var(--paper));
+	transform: scaleX(0);
+	transform-origin: left;
+	transition: transform 0.4s var(--ease);
+}
+.deck .bar i.on::after {
+	transform: scaleX(1);
+}
+.deck .nav {
+	position: fixed;
+	right: var(--pad);
+	bottom: max(16px, env(safe-area-inset-bottom));
+	z-index: 5;
+	display: flex;
+	gap: 8px;
+	align-items: center;
+	font: 500 12px var(--mono);
+	color: var(--navfg, var(--paper));
+}
+.deck .nav button {
+	width: 36px;
+	height: 36px;
+	border-radius: 10px;
+	border: 1px solid currentColor;
+	background: transparent;
+	color: inherit;
+	cursor: pointer;
+	display: grid;
+	place-items: center;
+	opacity: 0.7;
+	transition: opacity 0.2s var(--ease);
+}
+.deck .nav button:hover {
+	opacity: 1;
+}
+.deck .nav button:focus-visible,
+.deck .again:focus-visible {
+	outline: 2px solid currentColor;
+	outline-offset: 3px;
+}
+.deck .nav svg {
+	width: 16px;
+	height: 16px;
+	fill: none;
+	stroke: currentColor;
+	stroke-width: 1.75;
+	stroke-linecap: round;
+	stroke-linejoin: round;
+}
+.deck .count {
+	min-width: 48px;
+	text-align: right;
+	opacity: 0.7;
+	font-variant-numeric: tabular-nums;
+}
+.deck .again {
+	margin-top: 32px;
+	display: inline-flex;
+	align-items: center;
+	gap: 8px;
+	height: 44px;
+	padding: 0 20px;
+	border-radius: 10px;
+	border: 0;
+	background: var(--fg);
+	color: var(--bg);
+	font: 500 15px var(--body);
+	text-decoration: none;
+	cursor: pointer;
+	transition: transform 0.15s var(--ease);
+}
+.deck .again:active {
+	transform: scale(0.98);
+}
+
+@media (max-width: 860px) {
+	.deck .split,
+	.deck .split.even {
+		grid-template-columns: minmax(0, 1fr);
+		gap: 32px;
+	}
+}
+@media (max-width: 640px) {
+	.deck .card {
+		padding-top: 48px;
+		padding-bottom: 84px;
+		justify-content: flex-start;
+	}
+	.deck .card.cover,
+	.deck .card.closing {
+		justify-content: center;
+	}
+	.deck .hunk {
+		margin-bottom: 12px;
+	}
+	.deck .lede {
+		font-size: 19px;
+		margin-top: 12px;
+	}
+	.deck .note {
+		font-size: 14px;
+		margin-top: 12px;
+	}
+	.deck .nav {
+		bottom: max(20px, env(safe-area-inset-bottom));
+	}
+	.deck .nav button {
+		width: 40px;
+		height: 40px;
+	}
+	.deck .rank li {
+		grid-template-columns: 2ch minmax(0, 8.5rem) minmax(0, 1fr) 3.5ch;
+		gap: 8px;
+	}
+	.deck .rank .name small {
+		display: none;
+	}
+	.deck .big.head {
+		font-size: 48px;
+	}
+}
+@media (max-height: 900px) {
+	.deck .card {
+		padding-top: 56px;
+		padding-bottom: 64px;
+	}
+	.deck .hunk {
+		margin-bottom: 12px;
+	}
+}
+@media (max-height: 760px) and (min-width: 861px) {
+	.deck .big {
+		font-size: clamp(80px, 24vh, 200px);
+	}
+}
+@media (max-height: 760px) {
+	.deck .card {
+		padding-top: 44px;
+		padding-bottom: 56px;
+	}
+	.deck .lede {
+		margin-top: 12px;
+	}
+	.deck .note {
+		margin-top: 12px;
+	}
+	.deck .again {
+		margin-top: 16px;
+	}
+}
+@media (max-height: 760px) and (max-width: 640px) {
+	.deck .card {
+		padding-bottom: 76px;
+	}
+}
+@media (max-height: 700px) and (max-width: 640px) {
+	.deck .big {
+		font-size: 64px;
+	}
+	.deck .big.head {
+		font-size: 40px;
+	}
+	.deck .lede {
+		font-size: 17px;
+	}
+	.deck .rank li {
+		padding: 6px 0;
+	}
+}
+
+/* Reduced motion, by preference or with ?still. Everything lands in its final state. */
+@media (prefers-reduced-motion: reduce) {
+	.deck .scroller {
+		scroll-behavior: auto;
+	}
+	.deck *,
+	.deck *::before,
+	.deck *::after {
+		transition: none !important;
+		animation: none !important;
+	}
+	.deck .rise,
+	.deck .cell,
+	.deck .seg,
+	.deck .tick {
+		opacity: 1 !important;
+		transform: none !important;
+	}
+	.deck .track b {
+		transform: scaleX(var(--w)) !important;
+	}
+	.deck .grow {
+		transform: none !important;
+	}
+}
+.deck.still .scroller {
+	scroll-behavior: auto;
+}
+.deck.still *,
+.deck.still *::before,
+.deck.still *::after {
+	transition: none !important;
+	animation: none !important;
+}
+.deck.still .rise,
+.deck.still .cell,
+.deck.still .seg,
+.deck.still .tick {
+	opacity: 1 !important;
+	transform: none !important;
+}
+.deck.still .track b {
+	transform: scaleX(var(--w)) !important;
+}
+.deck.still .grow {
+	transform: none !important;
+}
