@@ -52,12 +52,12 @@
 	const n = $derived(ids.length);
 	const still = $derived(page.url.searchParams.has('still'));
 
-	let scroller: HTMLElement;
+	let scroller: HTMLElement | undefined;
 	let current = $state(0);
 	let seen = $state<boolean[]>([]);
 	let reduce = false;
 
-	const sections = () => [...scroller.querySelectorAll<HTMLElement>(':scope > section')];
+	const sections = () => (scroller ? [...scroller.querySelectorAll<HTMLElement>(':scope > section')] : []);
 
 	function countUp(el: HTMLElement) {
 		const target = Number(el.dataset.count);
@@ -83,6 +83,7 @@
 	}
 
 	function indexAt() {
+		if (!scroller) return 0;
 		const mid = scroller.scrollTop + scroller.clientHeight / 2;
 		const i = sections().findIndex((s) => s.offsetTop <= mid && s.offsetTop + s.offsetHeight > mid);
 		return i < 0 ? 0 : i;
@@ -91,13 +92,13 @@
 	function go(i: number) {
 		i = Math.max(0, Math.min(n - 1, i));
 		const target = sections()[i];
-		if (target) scroller.scrollTo({ top: target.offsetTop, behavior: reduce ? 'auto' : 'smooth' });
+		if (target) scroller?.scrollTo({ top: target.offsetTop, behavior: reduce ? 'auto' : 'smooth' });
 		setCurrent(i);
 	}
 
 	/** Shrinks oversized headlines so they never spill into the next column. */
 	function fit() {
-		scroller.querySelectorAll<HTMLElement>('.big').forEach((el) => {
+		scroller?.querySelectorAll<HTMLElement>('.big').forEach((el) => {
 			el.style.fontSize = '';
 			const room = el.parentElement?.clientWidth ?? 0;
 			const size = parseFloat(getComputedStyle(el).fontSize);
