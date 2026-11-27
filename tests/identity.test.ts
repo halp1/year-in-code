@@ -5,13 +5,13 @@ const me: Identity = {
 	id: 4242,
 	login: 'Halp',
 	name: 'Josh Liu',
-	verifiedEmails: ['haelpf@gmail.com'],
+	verifiedEmails: ['me@example.com'],
 	extraIdentities: ['work@corp.example']
 };
 
 test.each([
-	['haelpf@gmail.com', true],
-	['HAELPF@Gmail.com', true],
+	['me@example.com', true],
+	['ME@Example.com', true],
 	['4242+halp@users.noreply.github.com', true],
 	['4242+Halp@users.noreply.github.com', true],
 	['halp@users.noreply.github.com', true],
@@ -29,7 +29,7 @@ test('candidates need a matching name, an unmatched email and five commits', () 
 		...Array(5).fill({ name: 'halp', email: 'old@laptop.local' }),
 		...Array(7).fill({ name: 'JOSH LIU', email: 'Josh@School.edu' }),
 		...Array(4).fill({ name: 'Josh Liu', email: 'few@x.dev' }),
-		...Array(9).fill({ name: 'halp', email: 'haelpf@gmail.com' }),
+		...Array(9).fill({ name: 'halp', email: 'me@example.com' }),
 		...Array(9).fill({ name: 'Someone Else', email: 'else@x.dev' })
 	];
 	expect(findCandidates(commits, me)).toEqual([

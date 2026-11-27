@@ -11,7 +11,7 @@ import { getDeck, getUser, identityCandidates } from '../src/lib/server/users.ts
 import { addUser, testConfig } from './helpers.ts';
 
 type Who = [name: string, email: string];
-const ME: Who = ['halp', 'haelpf@gmail.com'];
+const ME: Who = ['halp', 'me@example.com'];
 const ME_NOREPLY: Who = ['Josh Liu', '4242+halp@users.noreply.github.com'];
 const STRANGER: Who = ['Stranger', 'stranger@x.dev'];
 const LAPTOP: Who = ['halp', 'old@laptop.local'];
@@ -137,7 +137,7 @@ const REPOS: CollectRepo[] = [
 const github: GithubSource = {
 	accessToken: async () => 'unused',
 	user: async () => ({ id: 4242, login: 'halp', name: 'Josh Liu', avatar_url: 'https://a/x.png' }),
-	verifiedEmails: async () => ['haelpf@gmail.com'],
+	verifiedEmails: async () => ['me@example.com'],
 	installations: async () => [{ id: 77, account: null }, { id: 78, account: null }],
 	installationRepos: async (id) => (id === 77 ? REPOS : [REPOS[0]])
 };
@@ -159,7 +159,7 @@ test('collector: clone in file mode through aggregate', async () => {
 
 	const d: DeckData = getDeck(db, 4242)!.data;
 	expect(d.totals).toMatchObject({ commits: 13, repos: 3, active_days: 10, merges: 1, late_night: 2, coauthored: 1, repos_born: ['fresh'] });
-	expect(d.identities).toEqual(['Josh Liu <4242+halp@users.noreply.github.com>', 'halp <haelpf@gmail.com>']);
+	expect(d.identities).toEqual(['Josh Liu <4242+halp@users.noreply.github.com>', 'halp <me@example.com>']);
 	// 1 cherry-pick plus the 10 of the user's 2026 commits the fork shares by SHA.
 	expect(d.excluded).toEqual({ duplicate_commits: 11, other_author_commits: { app: 6 } });
 	expect(d.skipped).toEqual([{ repo: 'huge', private: false, reason: 'too large' }]);
@@ -203,7 +203,7 @@ test('collector: clone in file mode through aggregate', async () => {
 	expect(d.types).toMatchObject({ feat: 3, freeform: 4, merge: 1, revert: 1, fix: 1, docs: 1, refactor: 1, chore: 1 });
 
 	const user = getUser(db, 4242)!;
-	expect([user.name, user.installation_id, user.verified_emails]).toEqual(['Josh Liu', 77, '["haelpf@gmail.com"]']);
+	expect([user.name, user.installation_id, user.verified_emails]).toEqual(['Josh Liu', 77, '["me@example.com"]']);
 	expect(identityCandidates(user)).toEqual([{ email: 'old@laptop.local', name: 'halp', commits: 5 }]);
 });
 
