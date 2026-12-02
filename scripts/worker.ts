@@ -39,9 +39,8 @@ async function runJob(job: JobRow): Promise<void> {
 		const result = await syncUser(db, job.user_id, {
 			signal: shutdown.signal,
 			onProgress: (p) => {
-				const first = progress === undefined;
 				progress = p;
-				if (first || p.current === null) heartbeat(db, job.id, nowSec(), p);
+				heartbeat(db, job.id, nowSec(), p);
 			}
 		});
 		complete(db, job, nowSec());
