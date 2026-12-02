@@ -10,6 +10,7 @@ import { nowMs } from '../clock.ts';
 import { githubClientFor } from '../github/index.ts';
 import { extraIdentities, getUser, saveDeck } from '../users.ts';
 import { aggregate, type RepoHistory } from './aggregate.ts';
+import { diskBudgetFor, type DiskBudget } from './disk.ts';
 import { fetchHistory as gitFetchHistory, GitFailure, type FetchHistory } from './git.ts';
 import { findCandidates, identityMatcher, type Identity } from './identity.ts';
 
@@ -31,6 +32,7 @@ export interface SyncOptions {
 	signal?: AbortSignal;
 	github?: GithubSource;
 	fetchHistory?: FetchHistory;
+	disk?: DiskBudget;
 	config?: Config;
 	now?: () => number;
 }
@@ -71,6 +73,7 @@ export async function syncUser(db: Db, userId: number, opts: SyncOptions = {}): 
 	const now = opts.now ?? nowMs;
 	const gh: GithubSource = opts.github ?? githubClientFor(db, userId);
 	const fetchHistory = opts.fetchHistory ?? gitFetchHistory;
+	const disk = opts.disk ?? diskBudgetFor(cfg.workDir);
 	const year = cfg.deckYear;
 	const throughAt = new Date(now()).toISOString();
 
@@ -106,6 +109,8 @@ export async function syncUser(db: Db, userId: number, opts: SyncOptions = {}): 
 	let failed = false;
 	const fetchOne = async ({ repo, label }: Planned): Promise<RepoHistory | SkippedRepo> => {
 		const createdThisYear = (repo.created_at ?? '').startsWith(`${year}-`);
+		const release = await disk.acquire(repo.size * 1024, opts.signal);
+		if (!release) return { repo: label, private: repo.private, reason: 'not enough disk space' };
 		try {
 			const log = await fetchHistory({
 				url: `${cfg.github.gitBase}/${repo.full_name}.git`,
@@ -120,6 +125,8 @@ export async function syncUser(db: Db, userId: number, opts: SyncOptions = {}): 
 		} catch (err) {
 			if (!(err instanceof GitFailure)) throw err;
 			return { repo: label, private: repo.private, reason: err.reason };
+		} finally {
+			release();
 		}
 	};
 	const lane = async () => {
