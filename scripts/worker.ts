@@ -34,13 +34,21 @@ function log(message: string): void {
 
 async function runJob(job: JobRow): Promise<void> {
 	let progress: SyncProgress | undefined;
-	const beat = setInterval(() => heartbeat(db, job.id, nowSec(), progress), HEARTBEAT_MS);
+	// A failed write, e.g. SQLITE_FULL, only costs one update. The next beat retries.
+	const beat = () => {
+		try {
+			heartbeat(db, job.id, nowSec(), progress);
+		} catch (err) {
+			log(`job ${job.id} heartbeat failed: ${err instanceof Error ? err.message : String(err)}`);
+		}
+	};
+	const timer = setInterval(beat, HEARTBEAT_MS);
 	try {
 		const result = await syncUser(db, job.user_id, {
 			signal: shutdown.signal,
 			onProgress: (p) => {
 				progress = p;
-				heartbeat(db, job.id, nowSec(), p);
+				beat();
 			}
 		});
 		complete(db, job, nowSec());
@@ -55,7 +63,7 @@ async function runJob(job: JobRow): Promise<void> {
 		fail(db, job, message, nowSec(), err instanceof ReauthRequired);
 		log(`job ${job.id} user ${job.user_id} failed: ${message}`);
 	} finally {
-		clearInterval(beat);
+		clearInterval(timer);
 	}
 }
 
@@ -66,7 +74,9 @@ function fill(): void {
 		log(`job ${job.id} user ${job.user_id} ${job.kind} attempt ${job.attempts}`);
 		running.set(
 			job.id,
-			runJob(job).finally(() => running.delete(job.id))
+			runJob(job)
+				.catch((err) => log(`job ${job.id} could not be recorded: ${err instanceof Error ? err.message : String(err)}`))
+				.finally(() => running.delete(job.id))
 		);
 	}
 }
