@@ -116,4 +116,4 @@ console.log(`Seeded @${user.login} (id ${user.id}): ${deck.totals.commits} commi
 console.log(`\n${SESSION_COOKIE}=${token}\n`);
 console.log(`curl -b '${SESSION_COOKIE}=${token}' http://localhost:5173/deck`);
 console.log(`Browser: document.cookie = '${SESSION_COOKIE}=${token}; path=/'`);
-console.log(`Before release, start vite with ADMIN_GITHUB_IDS=${user.id} (or CLOCK_OVERRIDE=2026-12-16T00:00:00Z) to see /deck and /u/${user.login}.`);
+console.log(`Before release, start vite with ADMIN_GITHUB_IDS=${user.id} (or CLOCK_OVERRIDE=2026-12-03T00:00:00Z) to see /deck and /u/${user.login}.`);

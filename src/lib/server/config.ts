@@ -21,7 +21,7 @@ const schema = z
 		GITHUB_APP_SLUG: z.string().min(1),
 		GITHUB_WEBHOOK_SECRET: z.string().min(1),
 		TOKEN_ENC_KEY: z.string().refine((v) => Buffer.from(v, 'base64').length === 32, 'must be 32 bytes, base64'),
-		RELEASE_AT: z.preprocess(blankToUndefined, z.iso.datetime({ offset: true }).default('2026-12-15T17:00:00Z')),
+		RELEASE_AT: z.preprocess(blankToUndefined, z.iso.datetime({ offset: true }).default('2026-12-02T17:00:00Z')),
 		DECK_YEAR: int(2026),
 		ADMIN_GITHUB_IDS: z.preprocess(
 			blankToUndefined,

@@ -116,7 +116,7 @@ node scripts/worker.ts            # worker
 node scripts/fake-github.ts --port=4010
 # then start dev and the worker with
 #   GITHUB_API_BASE=http://127.0.0.1:4010 GITHUB_GIT_BASE=<printed path>
-# and CLOCK_OVERRIDE=2026-12-15T16:59:30Z to watch the release flip
+# and CLOCK_OVERRIDE=2026-12-02T16:59:30Z to watch the release flip
 
 # Load an existing data.json as a deck and print a session cookie
 node scripts/seed-dev.ts

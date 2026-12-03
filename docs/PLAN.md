@@ -5,7 +5,7 @@
 Turn the one-off Wrapped page (/Users/halp/work/general/thanksgiving/wrapped/index.html, data from /Users/halp/work/general/thanksgiving/wrapped/collect.py) into a SvelteKit + SQLite app in Docker.
 
 - Anyone can connect GitHub through a read-only GitHub App and pick their repos. Their deck is computed in the background.
-- Decks unlock for everyone at **Dec 15, 2026, 12:00 PM ET (`2026-12-15T17:00:00Z`)**. People can connect before or after that moment.
+- Decks unlock for everyone at **Dec 2, 2026, 12:00 PM ET (`2026-12-02T17:00:00Z`)**. People can connect before or after that moment.
 - Extras: an opt-in public share link with a preview image, email at release, web push at release, an admin early preview that normal users cannot detect in any way.
 
 ## Success criteria
