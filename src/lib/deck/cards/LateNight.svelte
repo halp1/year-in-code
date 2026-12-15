@@ -27,7 +27,7 @@
 		</div>
 		{#if latest}
 			<p class="quote">
-				<span>The latest one, {clock12(latest.time)} on {dshort(latest.date)} in {latest.repo}</span>
+				<span>The latest you stayed up, {clock12(latest.time)} on {dshort(latest.date)} in {latest.repo}</span>
 				{subject}
 			</p>
 		{/if}
