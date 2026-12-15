@@ -14,11 +14,13 @@ export class DiskBudget {
 	#reserved = 0;
 	#inFlight = 0;
 	#waiters = new Set<() => void>();
+	private readonly free: () => Promise<number>;
+	private readonly keepFree: number;
 
-	constructor(
-		private readonly free: () => Promise<number>,
-		private readonly keepFree = KEEP_FREE_BYTES
-	) {}
+	constructor(free: () => Promise<number>, keepFree = KEEP_FREE_BYTES) {
+		this.free = free;
+		this.keepFree = keepFree;
+	}
 
 	/**
 	 * Resolves once `bytes` fit, waiting for other clones to finish if needed.
