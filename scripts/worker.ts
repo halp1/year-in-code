@@ -4,6 +4,7 @@
  *
  *   node scripts/worker.ts
  */
+import { writeFile } from 'node:fs/promises';
 import { config } from '../src/lib/server/config.ts';
 import { getDb, closeDb } from '../src/lib/server/db/index.ts';
 import { nowMs, nowSec } from '../src/lib/server/clock.ts';
@@ -15,6 +16,8 @@ import { syncUser } from '../src/lib/server/collect/run.ts';
 import { releaseTick } from '../src/lib/server/notify/index.ts';
 import type { SyncProgress } from '../src/lib/deck/types.ts';
 
+/** Read by the compose healthcheck. */
+const ALIVE_FILE = '/tmp/worker-alive';
 const POLL_MS = 2_000;
 const HEARTBEAT_MS = 30_000;
 const TICK_MS = 15_000;
@@ -120,6 +123,7 @@ while (!shutdown.signal.aborted) {
 	} catch (err) {
 		log(`loop error: ${err instanceof Error ? (err.stack ?? err.message) : String(err)}`);
 	}
+	await writeFile(ALIVE_FILE, '').catch(() => {});
 	await sleep(POLL_MS);
 }
 

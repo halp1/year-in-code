@@ -45,8 +45,14 @@ services:
     environment: *env
     volumes:
       - data:/app/data
+    # The worker touches this file on every loop, so a crashed or stuck loop
+    # turns the container unhealthy.
     healthcheck:
-      disable: true
+      test: ["CMD", "sh", "-c", "find /tmp/worker-alive -mmin -2 | grep -q ."]
+      interval: 30s
+      timeout: 5s
+      start_period: 60s
+      retries: 3
     stop_grace_period: 30s
     restart: unless-stopped
 
